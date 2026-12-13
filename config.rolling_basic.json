@@ -1,0 +1,96 @@
+{
+  "protocol_version": 1,
+  "data": {
+    "events": "data/processed/events.csv",
+    "first_contacts": "data/processed/first_contacts.csv",
+    "cutoff_exclusive": 1087110032,
+    "window_seconds": 604800,
+    "development_folds": ["W1", "W2", "W3"],
+    "confirmation_fold": "W4",
+    "interval": "[start, end)",
+    "history": "All clean events strictly before each snapshot start.",
+    "labels": "First undirected contact in that snapshot's label week.",
+    "candidates": "All undirected non-edges among known users, retaining CN=0 and across-component pairs.",
+    "candidate_block_size": 128
+  },
+  "features": {
+    "columns": ["CN", "Jaccard", "AA", "Katz", "PPR"],
+    "ppr_alpha": 0.85,
+    "katz_multiplier": 0.5,
+    "katz_reference": "W1 training snapshot",
+    "katz_check": "Keep beta fixed. Check beta * spectral_radius < 1 and solver residual at every snapshot. Stop five-feature comparisons if convergence fails.",
+    "block_size": 64
+  },
+  "sampling": {
+    "generator": "PCG64",
+    "seed": 42,
+    "optional_development_seeds": [43, 44],
+    "retain_all_positives": true,
+    "canonical_pair_order": ["min_id", "max_id"],
+    "uniform_ratios": [5, 10],
+    "uniform_rule": "Use the first 5P and 10P negatives from the same shuffled canonical pool. A recipe is infeasible when the pool is smaller than its target.",
+    "mixed_uniform_ratio": 4,
+    "mixed_hard_ratio": 1,
+    "hard_pool_fraction": 0.1,
+    "hard_pool_rule": "Exclude the shared 4P negatives, sort the rest by same-snapshot PPR and canonical pair hash, and draw uniformly without replacement from the top ceil(10%). If short, exhaust that pool and fill uniformly from remaining same-week negatives."
+  },
+  "models": {
+    "development_methods": ["CN", "PPR", "LR-U5", "GBDT-U5", "LR-U10", "LR-M5"],
+    "confirmation_methods": ["CN", "PPR", "LR-U5"],
+    "lr": {
+      "family": "A",
+      "penalty": "l2",
+      "C": 1,
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "fit_intercept": true,
+      "class_weight": null
+    },
+    "gbdt": {
+      "n_estimators": 50,
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "min_samples_leaf": 10,
+      "random_state": 42
+    },
+    "fit_scope": "Each fold uses only its own training list. LR uses raw features with a scaler fitted on that list. GBDT-U5 uses the same raw rows as LR-U5. Models use equal sample weights."
+  },
+  "evaluation": {
+    "top_k": 10,
+    "pair_hash_payload": "42|{min_id}|{max_id}",
+    "sort": ["raw_score_desc", "utf8_sha256_asc", "other_user_id_asc"],
+    "user_metrics": ["macro_precision_at_10", "macro_recall_at_10", "hits"],
+    "pair_metrics": ["average_precision", "roc_auc"],
+    "precision_users": "Users with at least one candidate, per-user divisor min(10, candidate_count).",
+    "recall_users": "Users with at least one predictable positive, per-user divisor predictable positive count.",
+    "single_class": "Keep the scheduled fold and report undefined metrics as NA with the reason.",
+    "pair_metric_ties": "Preserve original ties when scoring AP and ROC-AUC.",
+    "rank_buckets": ["1–10", "11–20", "21–100", "101+"],
+    "diagnostics": "Record recommendation slots, both user denominators, positive endpoints, rank 10/11 ties, and per-user paired recall directions. On development folds, inspect CN=0 and CN>0 hits, misses, gained and lost hits, rank buckets, and component strata."
+  },
+  "decision": {
+    "stability": {
+      "comparison": ["LR-U5", "PPR"],
+      "min_positive_recall_folds": 3,
+      "require_positive_confirmation_recall": true,
+      "min_mean_precision_delta": 0,
+      "min_total_hits_delta": 0
+    },
+    "challenge": {
+      "control": "LR-U5",
+      "candidates": ["LR-U10", "LR-M5"],
+      "min_positive_development_recall_folds": 2,
+      "require_positive_mean_development_recall": true,
+      "min_mean_development_precision_delta": 0,
+      "min_total_development_hits_delta": 0,
+      "order": ["mean_recall_delta_desc", "total_hits_delta_desc", "LR-U10_first"],
+      "max_confirmation_challengers": 1,
+      "require_positive_confirmation_recall": true,
+      "min_confirmation_precision_delta": 0,
+      "min_confirmation_hits_delta": 0,
+      "fallback": "LR-U5"
+    },
+    "confirmation_rule": "Record the selection before scoring W4. Run W4 once. Use equal weights across folds. The original long test is used only for descriptive reference.",
+    "cn_zero_interpretation": "Recommend a sampling change as a CN=0 improvement only if rescue is repeatable on development folds and the overall top-10 criteria pass."
+  }
+}

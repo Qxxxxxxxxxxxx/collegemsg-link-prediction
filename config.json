@@ -1,0 +1,108 @@
+{
+  "prepare": {
+    "source": "https://snap.stanford.edu/data/CollegeMsg.html",
+    "input": "data/raw/CollegeMsg.txt.gz",
+    "output": "data/processed",
+    "expected": {
+      "gzip_sha256": "50ae2d98ed3bad9ddb18dbd495a89e5e10cfb8f7e86932827db29fc41b41f9fa",
+      "text_sha256": "e00ba2415373dee52c00616065bcceaa4750e78de60d1855c76470600f10740f",
+      "raw_rows": 59835,
+      "invalid_rows": 0,
+      "self_loops": 0,
+      "duplicate_rows": 37,
+      "clean_events": 59798,
+      "users": 1899,
+      "directed_pairs": 20296,
+      "undirected_pairs": 13838,
+      "min_timestamp": 1082040961,
+      "max_timestamp": 1098777142,
+      "raw_times_nondecreasing": true
+    }
+  },
+  "split": {
+    "percentages": [
+      55,
+      70,
+      85
+    ],
+    "training_negative_ratio": 5,
+    "seed": 42,
+    "candidate_block_size": 128,
+    "expected": {
+      "cut_seconds": [
+        1085167821,
+        1085700386,
+        1087110032,
+        1098777143
+      ],
+      "interval_first_contacts": [
+        7611,
+        2076,
+        2076,
+        2075
+      ],
+      "windows": {
+        "train": {
+          "nodes": 1277,
+          "edges": 7611,
+          "candidates": 807115,
+          "positives": 1093,
+          "negatives": 806022,
+          "excluded_new_pairs": 983,
+          "users_with_positive": 555,
+          "output_positives": 1093,
+          "output_negatives": 5465
+        },
+        "validation": {
+          "nodes": 1466,
+          "edges": 9687,
+          "candidates": 1064158,
+          "positives": 1067,
+          "negatives": 1063091,
+          "excluded_new_pairs": 1009,
+          "users_with_positive": 626,
+          "output_positives": 1067,
+          "output_negatives": 1063091
+        },
+        "test": {
+          "nodes": 1692,
+          "edges": 11763,
+          "candidates": 1418823,
+          "positives": 1274,
+          "negatives": 1417549,
+          "excluded_new_pairs": 801,
+          "users_with_positive": 622,
+          "output_positives": 1274,
+          "output_negatives": 1417549
+        }
+      }
+    }
+  },
+  "features": {
+    "katz_coefficients": [
+      0.5,
+      0.4,
+      0.3
+    ],
+    "ppr_alpha": 0.85,
+    "block_size": 64
+  },
+  "train": {
+    "output": "results/models",
+    "lr": {
+      "penalty": "l2",
+      "C": 1,
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "fit_intercept": true,
+      "class_weight": null
+    },
+    "gbdt": {
+      "n_estimators": 50,
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "min_samples_leaf": 10,
+      "random_state": 42
+    }
+  }
+}

@@ -1,0 +1,21 @@
+﻿field,value
+format,sender receiver UTC Unix timestamp (seconds)
+source,https://snap.stanford.edu/data/CollegeMsg.html
+input,data/raw/CollegeMsg.txt.gz
+gzip_sha256,50ae2d98ed3bad9ddb18dbd495a89e5e10cfb8f7e86932827db29fc41b41f9fa
+text_sha256,e00ba2415373dee52c00616065bcceaa4750e78de60d1855c76470600f10740f
+python_version,3.12.16
+raw_rows,59835
+invalid_rows,0
+self_loops,0
+duplicate_rows,37
+clean_events,59798
+users,1899
+directed_pairs,20296
+undirected_pairs,13838
+raw_times_nondecreasing,True
+min_timestamp,1082040961
+max_timestamp,1098777142
+start_utc,2004-04-15T14:56:01Z
+end_utc,2004-10-26T07:52:22Z
+span_seconds,16736181

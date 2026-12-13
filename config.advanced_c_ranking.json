@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "start_utc": "2004-06-13T07:00:32Z",
+  "window_seconds": 604800,
+  "development_folds": ["W5", "W6", "W7"],
+  "confirmation_fold": "W8",
+  "top_k": 10,
+  "pair_hash_payload": "42|{min_id}|{max_id}",
+  "seed": 42,
+  "negative_sampling": {
+    "hard_per_positive": 1,
+    "uniform_per_positive": 4,
+    "hard_pool_size": 10,
+    "hard_order": "Same-owner training negatives by historical PPR and frozen hash priority. Draw from the first ten.",
+    "uniform_order": "Draw without replacement within the positive's contrasts from the remaining same-owner negatives.",
+    "weighting": "Each user contributes equal total contrast weight. Normalize mean contrast weight to one."
+  },
+  "features": {
+    "columns": ["CN", "Jaccard", "AA", "Katz", "PPR"],
+    "block_size": 64,
+    "ppr_alpha": 0.85,
+    "katz_guard": 0.95,
+    "katz_fallback_multiplier": 0.5
+  },
+  "training": {
+    "C": 1,
+    "solver": "lbfgs",
+    "max_iter": 1000
+  },
+  "selection": {
+    "primary_cohort": "L",
+    "min_positive_development_weeks": 2,
+    "tie_order": ["user_hard_pointwise", "user_hard_pairwise"],
+    "gate": "Require strictly positive low-degree macro recall delta and nonnegative low-degree precision and hits deltas, plus nonnegative overall recall, precision and hits deltas. Apply to development means (hits totals) and to the single confirmation week."
+  }
+}

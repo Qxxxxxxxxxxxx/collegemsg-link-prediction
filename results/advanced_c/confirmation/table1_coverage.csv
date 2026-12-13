@@ -1,0 +1,5 @@
+fold,start_utc,end_exclusive_utc,known_users,all_first_contact_pairs,KK_pairs,KU_pairs,UU_pairs,out_of_pool_pairs,distinct_first_seen_users,KK_distinct_new_users,KU_distinct_new_users,UU_distinct_new_users,candidate_coverage,KU_known_degree_1_endpoints,KU_known_degree_2_3_endpoints,KU_known_degree_4_9_endpoints,KU_known_H_endpoints
+W1,2004-05-16T07:00:32Z,2004-05-23T07:00:32Z,1101,1980,1079,816,85,901,215,0,201,92,0.544949494949495,21,52,111,632
+W2,2004-05-23T07:00:32Z,2004-05-30T07:00:32Z,1316,2132,1377,695,60,755,189,0,179,71,0.6458724202626641,30,47,109,509
+W3,2004-05-30T07:00:32Z,2004-06-06T07:00:32Z,1505,1024,534,433,57,490,121,0,101,62,0.521484375,16,33,54,330
+W4,2004-06-06T07:00:32Z,2004-06-13T07:00:32Z,1626,664,457,199,8,207,66,0,62,14,0.6882530120481928,3,8,35,153

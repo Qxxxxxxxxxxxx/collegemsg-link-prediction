@@ -1,0 +1,26 @@
+{
+  "confirmation_fold": "W4",
+  "locked_recipe": "B",
+  "retained_method": "LR-M5",
+  "status": "baseline_only_after_development_selection",
+  "new_model_fits": 0,
+  "advanced_comparison": "NA",
+  "low_high_recall": {
+    "defined_weeks": 4,
+    "positive_weeks": 4,
+    "negative_weeks": 0,
+    "equal_week_mean_delta": 0.06850550650860149,
+    "worst_week": "W1",
+    "worst_week_delta": 0.02448312046737529,
+    "consistent_direction": "L_above_H"
+  },
+  "frozen_counts": {
+    "hits": 44,
+    "recall_users": 386,
+    "recommendation_slots": 16260
+  },
+  "coverage": {
+    "known_known": 457,
+    "out_of_pool": 207
+  }
+}

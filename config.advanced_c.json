@@ -1,0 +1,118 @@
+{
+  "protocol_version": 1,
+  "baseline": "LR-M5",
+  "data": {
+    "rolling_root": "results/rolling_basic",
+    "window_seconds": 604800,
+    "development_folds": ["W1", "W2", "W3"],
+    "confirmation_fold": "W4",
+    "cutoff_exclusive": 1087110032,
+    "interval": "[start, end)",
+    "history": "Deduplicated messages with timestamp strictly before the snapshot start.",
+    "candidates": "All unordered non-edges between users visible at the snapshot start.",
+    "labels": "First undirected contact during the label week.",
+    "long_test": "Frozen descriptive reference only."
+  },
+  "cohorts": {
+    "degree_source": "Unique historical undirected neighbors of the user receiving the list.",
+    "bands": [
+      {"name": "degree_1", "min_degree": 1, "max_degree": 1},
+      {"name": "degree_2_3", "min_degree": 2, "max_degree": 3},
+      {"name": "degree_4_9", "min_degree": 4, "max_degree": 9},
+      {"name": "H", "min_degree": 10, "max_degree": null}
+    ],
+    "L": ["degree_1", "degree_2_3"],
+    "baseline_contrast": ["L", "H"],
+    "min_same_direction_folds": 3,
+    "visibility_classes": ["KK", "KU", "UU"],
+    "first_seen_followup": ["W1", "W2", "W3"]
+  },
+  "evaluation": {
+    "top_k": 10,
+    "pair_hash_payload": "42|{min_id}|{max_id}",
+    "sort": ["raw_score_desc", "utf8_sha256_asc", "other_user_id_asc"],
+    "precision_users": "Known users with candidates, per-user denominator min(top_k, candidate count).",
+    "recall_users": "Known users with in-pool positives, per-user denominator in-pool positive count.",
+    "coverage_adjusted_recall_users": "Known users with any new contact, per-user denominator all new contacts.",
+    "coverage": "KK / (KK + KU + UU); for known-user endpoints also report in-pool positives / all new contacts.",
+    "endpoint_hit_rate": "Total hits / total in-pool positive endpoints.",
+    "pair_metrics": ["average_precision", "roc_auc"],
+    "pair_metric_ties": "Preserve original ties.",
+    "undefined_metrics": "Report NA and its reason."
+  },
+  "diagnostics": {
+    "rank_bucket_upper_bounds": [10, 20, 100],
+    "feature_percentiles": [25, 50, 75, 95],
+    "example_seed": 42,
+    "examples_per_fold_and_outcome": 3
+  },
+  "features": {
+    "baseline_columns": ["CN", "Jaccard", "AA", "Katz", "PPR"],
+    "groups": {
+      "A": {
+        "lookback_seconds": 604800,
+        "columns": ["activity_log_min", "activity_log_max"],
+        "definition": "Min and max of log1p of the two endpoints' recent sent-plus-received message counts."
+      },
+      "T": {
+        "half_life_seconds": 604800,
+        "columns": ["decayed_weighted_cn"],
+        "definition": "Common-neighbor dot product with edge weight log1p of summed decayed undirected messages."
+      }
+    }
+  },
+  "training": {
+    "sample_recipe": "M5",
+    "retain_all_positives": true,
+    "mixed_uniform_ratio": 4,
+    "mixed_hard_ratio": 1,
+    "hard_feature": "PPR",
+    "seed": 42,
+    "standardizer": "StandardScaler",
+    "lr": {
+      "family": "A",
+      "penalty": "l2",
+      "C": 1,
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "fit_intercept": true,
+      "class_weight": null
+    },
+    "sample_weight": null,
+    "recipes": {
+      "B": [],
+      "B+A": ["A"],
+      "B+T": ["T"],
+      "B+A+T": ["A", "T"]
+    }
+  },
+  "decision": {
+    "primary_cohort": "L",
+    "primary_metric": "macro_recall_at_10",
+    "fold_weighting": "equal",
+    "development": {
+      "min_positive_L_recall_folds": 2,
+      "require_positive_mean_L_recall_delta": true,
+      "min_mean_L_precision_delta": 0,
+      "min_total_L_hits_delta": 0,
+      "min_mean_overall_recall_delta": 0,
+      "min_mean_overall_precision_delta": 0,
+      "min_total_overall_hits_delta": 0
+    },
+    "order": ["mean_L_recall_delta_desc", "total_L_hits_delta_desc", "added_columns_asc"],
+    "tie_break_recipes": ["B+A", "B+T", "B+A+T"],
+    "confirmation": {
+      "max_challengers": 1,
+      "require_positive_L_recall_delta": true,
+      "min_L_precision_delta": 0,
+      "min_L_hits_delta": 0,
+      "min_overall_recall_delta": 0,
+      "min_overall_precision_delta": 0,
+      "min_overall_hits_delta": 0
+    },
+    "fallback": "B",
+    "missing_primary_delta": "Insufficient evidence; keep the predefined folds and cohorts.",
+    "comparison_precision": "Use unrounded paired differences.",
+    "confirmation_rule": "Lock the recipe before W4 subgroup evaluation; treat W4 as retrospective temporal confirmation."
+  }
+}

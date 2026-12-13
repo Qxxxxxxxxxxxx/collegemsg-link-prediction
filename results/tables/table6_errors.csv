@@ -1,0 +1,9 @@
+﻿section,error_type,user_pair_count,cn_zero_count,cross_component_count,cutoff_tie_count,user,other_user,user_degree,other_degree,CN,Jaccard,AA,Katz,PPR,primary_score,user_rank,label,same_component,score_tied,tie_group_size_including_self,tie_at_top10_cutoff
+population,recommended_without_contact,16787,3485,40,383,,,,,,,,,,,,,,,,
+population,missed_contact,2415,1247,46,23,,,,,,,,,,,,,,,,
+sample,recommended_without_contact,,,,,U02,U03,126,103,12.0,0.055299539170506916,3.2815744865800576,0.007444167393268656,0.003315932872515847,0.9999999773245821,9,0,True,False,1,False
+sample,recommended_without_contact,,,,,U12,U04,1,134,0.0,0.0,0.0,9.670951649290495e-05,0.0021715967309615925,0.2980952389884364,9,0,True,False,1,False
+sample,recommended_without_contact,,,,,U05,U09,11,150,2.0,0.012578616352201259,0.4215787942421365,0.0015220429881128263,0.0021074993660756816,0.9414473564734548,8,0,True,False,1,False
+sample,missed_contact,,,,,U11,U01,11,55,1.0,0.015384615384615385,0.32351545314867247,0.00044758447681407407,0.001100207237307088,0.27311748442706074,76,1,True,False,1,False
+sample,missed_contact,,,,,U08,U06,35,6,0.0,0.0,0.0,0.00012314928212183083,0.0005355116945415503,0.15392015804975714,771,1,True,False,1,False
+sample,missed_contact,,,,,U10,U07,16,42,3.0,0.05454545454545454,1.0282333833253288,0.0009104579099303726,0.0017941002656263194,0.3869627540425856,86,1,True,False,1,False

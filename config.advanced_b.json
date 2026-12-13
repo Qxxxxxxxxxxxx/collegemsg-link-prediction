@@ -1,0 +1,29 @@
+{
+  "protocol_version": 1,
+  "baseline": "LR-M5",
+  "data": {
+    "folds": ["W1", "W2", "W3", "W4"],
+    "window_seconds": 604800,
+    "cutoff_exclusive": 1087110032
+  },
+  "static": {
+    "seeds": [42, 43, 44, 45, 46],
+    "partition": {
+      "names": ["background", "supervision", "holdout"],
+      "hash": "sha256",
+      "payload": "{fold}|{seed}|{min_id}|{max_id}",
+      "encoding": "utf-8",
+      "prefix_bytes": 8,
+      "byte_order": "big"
+    },
+    "pilot": {"fold": "W4", "seed": 42}
+  },
+  "comparison": {
+    "primary_metric": "macro_recall_at_10",
+    "secondary_metrics": ["average_precision", "macro_precision_at_10", "roc_auc"],
+    "delta": "static_mean_minus_temporal",
+    "fold_weighting": "equal",
+    "min_same_direction_folds": 3,
+    "require_all_folds_and_seeds": true
+  }
+}
